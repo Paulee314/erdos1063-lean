@@ -1,0 +1,43 @@
+name: Lean build and axiom audit
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      # Installs the toolchain from lean-toolchain, downloads prebuilt Mathlib, runs `lake build`.
+      - uses: leanprover/lean-action@v1
+
+      # Every theorem printed by AxiomAudit.lean must use only the three standard axioms.
+      - name: Axiom audit
+        run: |
+          lake env lean AxiomAudit.lean 2>&1 | tee axiom-audit.txt
+          python3 - <<'PY'
+          import re, sys
+          text = open("axiom-audit.txt").read()
+          expected = len(re.findall(r"^#print axioms", open("AxiomAudit.lean").read(), re.M))
+          standard = {"propext", "Classical.choice", "Quot.sound"}
+          found = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, re.S)
+          found += [(n, "") for n in re.findall(r"'([^']+)' does not depend on any axioms", text)]
+          bad = []
+          for name, axs in found:
+              extra = {a.strip() for a in axs.replace("\n", " ").split(",") if a.strip()} - standard
+              print(f"{name}: {'OK' if not extra else 'NONSTANDARD ' + ', '.join(sorted(extra))}")
+              if extra:
+                  bad.append(name)
+          if len(found) != expected:
+              sys.exit(f"Expected {expected} audited theorems, found {len(found)}")
+          if bad or re.search(r":\d+:\d+: error", text):
+              sys.exit("Axiom audit failed")
+          print(f"All {expected} audited theorems use only propext, Classical.choice, Quot.sound.")
+          PY

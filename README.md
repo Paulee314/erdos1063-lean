@@ -1,5 +1,7 @@
 # Erdős Problem 1063 in Lean: a lower bound for n_k and the structure of the exceptional index
 
+[![Lean build and axiom audit](https://github.com/Paulee314/erdos1063-lean/actions/workflows/lean.yml/badge.svg)](https://github.com/Paulee314/erdos1063-lean/actions/workflows/lean.yml)
+
 For k ≥ 2, **n_k** is the least n ≥ 2k such that n − i divides the binomial coefficient C(n, k)
 for all but exactly one 0 ≤ i < k ([erdosproblems.com/1063](https://www.erdosproblems.com/1063),
 OEIS [A389360](https://oeis.org/A389360), Guy B31). Erdős and Selfridge observed that at least one
