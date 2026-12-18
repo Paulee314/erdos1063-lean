@@ -8,6 +8,7 @@ authors:
 title: "Erdős Problem 1063 in Lean: a lower bound for n_k and the structure of the exceptional index"
 version: "1.0.0"
 date-released: "2026-12-18"
+doi: "10.5281/zenodo.25396618"
 license: "Apache-2.0"
 url: "https://github.com/Paulee314/erdos1063-lean"
 repository-code: "https://github.com/Paulee314/erdos1063-lean"
